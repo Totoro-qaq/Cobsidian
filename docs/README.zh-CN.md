@@ -18,7 +18,7 @@ Cobsidian 是一个不绑定 Agent 的 Obsidian / Markdown 知识库维护工作
 
 它不是托管服务，也不是 Obsidian 插件。你的编程 Agent 会在本机的 Markdown 文件夹上执行这套工作流。
 
-[快速开始](#快速开始) · [安装](#安装) · [MCP Server](mcp-server.zh-CN.md) · [Prompt Examples](../examples/prompts.md) · [Agent 兼容性](agent-compatibility.zh-CN.md)
+[快速开始](#快速开始) · [安装](#安装) · [DeepSeek Harness](#deepseek-harness-cordis-bundle) · [MCP Server](mcp-server.zh-CN.md) · [Prompt Examples](../examples/prompts.md) · [Agent 兼容性](agent-compatibility.zh-CN.md)
 
 用你熟悉的 Agent 就行：[Claude Code](../skills/cobsidian/references/hosts/claude-code.md) · [Codex CLI](../skills/cobsidian/references/hosts/codex.md) · [GitHub Copilot CLI](../skills/cobsidian/references/hosts/github-copilot-cli.md) · [Kimi Code](../skills/cobsidian/references/hosts/kimi-code.md) · [OpenCode](../skills/cobsidian/references/hosts/opencode.md) · [Pi](../skills/cobsidian/references/hosts/pi.md) · [Antigravity](../skills/cobsidian/references/hosts/antigravity.md)
 
@@ -177,6 +177,24 @@ cp -r skills/cobsidian ~/.agents/skills/cobsidian
 ```
 
 Windows、项目级安装、软链接、更新与卸载见 [INSTALL.md](../INSTALL.md)；不同主机的发现路径见 [Integrations](integrations.zh-CN.md)。
+
+### DeepSeek Harness Cordis Bundle
+
+Cobsidian 仍然是 Agent Skill。可选的 [DSH Cordis Bundle](../integrations/dsh/README.md) 把同一份 canonical Skill 与 Python backend 封装成 DeepSeek Harness 原生扩展，增加 typed tools 和一次性批准，不改变现有 Skill、CLI 或 MCP 路径。
+
+```bash
+cd integrations/dsh
+npm install
+npm run build
+dsh plugin --profile web add .
+
+export COBSIDIAN_VAULT="/absolute/path/to/obsidian-vault"
+dsh web
+```
+
+原生工作流把 scan、dry-run、prepare、精确 plan apply 和 rollback 分成独立工具。Apply 与 rollback 除了 Cobsidian 的 plan / transaction ID 校验，还需要 DSH 批准。私人笔记内容通过权限受限的临时文件传给 Python，不进入命令行参数；plan 默认保存在 `~/.dsh/cobsidian`，不保存 API key 或 token。
+
+Bundle 当前针对 DSH `0.1.0-rc.6` API 系列，因为 DeepSeek Harness 仍处于 developer preview。配置、使用与验证步骤见 [Bundle 指南](../integrations/dsh/README.md)。
 
 ### MCP Server
 

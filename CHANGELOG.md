@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an optional `dsh-plugin-cobsidian` Cordis Bundle that packages the canonical Agent Skill and Python backend for DeepSeek Harness, with typed scan/dry-run/prepare/apply/rollback tools, managed subprocesses, one-shot mutation approval, private temporary inputs, and exact-plan safety.
+
 ## v0.7.0
 
 - Expand dissection mode from source-structure teardown into an evidence-aware causal analysis of the prior problem, solution mechanism, adoption effects, horizontal peers, vertical evolution, distinctive advantages, and trade-offs.

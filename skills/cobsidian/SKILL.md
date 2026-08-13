@@ -70,6 +70,7 @@ Detect the host's actual tools before loading only the matching host reference. 
 - [GitHub Copilot CLI](references/hosts/github-copilot-cli.md)
 - [Cursor](references/hosts/cursor.md)
 - [Hermes](references/hosts/hermes.md)
+- [DeepSeek Harness](references/hosts/deepseek-harness.md)
 - [Generic MCP host](references/hosts/mcp.md)
 
 Map observed scan/write transport to `full-local`, `filesystem-only`, `mcp-readonly`, or `chat-only`. The historical `mcp-readonly` name means the transport-neutral effective read-only level, including local read-only operation without MCP. Report validation capability independently through `validation_available`; a write-capable host with no validation keeps its `full-local` or `filesystem-only` level and becomes not ready. Use [preflight](references/preflight.md) for readiness and degradation. Never load multiple host references speculatively.

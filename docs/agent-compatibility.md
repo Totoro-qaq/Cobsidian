@@ -44,6 +44,7 @@ Possessing a tool is not evidence that a check completed. Preflight fields refle
 | GitHub Copilot CLI | [GitHub Copilot CLI](../skills/cobsidian/references/hosts/github-copilot-cli.md) | Discover from `.agents/skills`; keep CLI approval separate from plan confirmation. |
 | Cursor | [Cursor](../skills/cobsidian/references/hosts/cursor.md) | Treat editor and terminal access as separately detected capabilities. |
 | Hermes | [Hermes](../skills/cobsidian/references/hosts/hermes.md) | Map the registered workflow and tools before execution. |
+| DeepSeek Harness | [DeepSeek Harness](../skills/cobsidian/references/hosts/deepseek-harness.md) | Discover the canonical Skill directly or add the optional Cordis Bundle for typed tools and one-shot approval. |
 | Generic MCP host | [MCP](../skills/cobsidian/references/hosts/mcp.md) | Cobsidian's server is a zero-write inspection and planning surface. |
 
 Thin adapters load the canonical router, one matching host reference, and one mode reference. They do not copy the entire workflow.

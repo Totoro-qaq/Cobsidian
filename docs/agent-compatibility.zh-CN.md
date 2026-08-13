@@ -44,6 +44,7 @@ Capability level 只记录有效 scan/write transport。校验通过 `validation
 | GitHub Copilot CLI | [GitHub Copilot CLI](../skills/cobsidian/references/hosts/github-copilot-cli.md) | 从 `.agents/skills` 发现；把 CLI 授权与 plan confirmation 分开。 |
 | Cursor | [Cursor](../skills/cobsidian/references/hosts/cursor.md) | 分别判断编辑器与终端能力。 |
 | Hermes | [Hermes](../skills/cobsidian/references/hosts/hermes.md) | 执行前映射已注册 workflow 和工具。 |
+| DeepSeek Harness | [DeepSeek Harness](../skills/cobsidian/references/hosts/deepseek-harness.md) | 可直接发现 canonical Skill，也可安装可选 Cordis Bundle，获得 typed tools 与一次性批准。 |
 | 通用 MCP host | [MCP](../skills/cobsidian/references/hosts/mcp.md) | Cobsidian server 是 zero-write 的检查与规划面。 |
 
 轻量 adapter 只加载 canonical router、一个匹配的 host reference 和一个 mode reference，不复制完整工作流。

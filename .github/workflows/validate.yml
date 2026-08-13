@@ -27,3 +27,17 @@ jobs:
           python skills/cobsidian/scripts/scan_vault.py examples --json
           python skills/cobsidian/scripts/find_duplicates.py examples
           python skills/cobsidian/scripts/validate_notes.py examples
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: integrations/dsh/package-lock.json
+      - name: Install DeepSeek Harness bundle dependencies
+        working-directory: integrations/dsh
+        run: npm ci
+      - name: Test DeepSeek Harness Cordis Bundle
+        working-directory: integrations/dsh
+        run: npm test
+      - name: Verify DeepSeek Harness package contents
+        working-directory: integrations/dsh
+        run: npm run pack:check
