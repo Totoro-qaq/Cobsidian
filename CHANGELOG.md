@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+## v0.8.0
+
 - Add an optional `dsh-plugin-cobsidian` Cordis Bundle that packages the canonical Agent Skill and Python backend for DeepSeek Harness, with typed scan/dry-run/prepare/apply/rollback tools, managed subprocesses, one-shot mutation approval, private temporary inputs, and exact-plan safety.
+- Add a DeepSeek Harness host adapter plus English and Chinese installation, compatibility, and integration documentation.
+- Extend CI with Node.js bundle tests and package-content verification alongside the existing Python and CodeQL checks.
 
 ## v0.7.0
 
