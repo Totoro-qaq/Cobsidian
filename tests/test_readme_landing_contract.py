@@ -331,7 +331,9 @@ class ReadmeLandingContractTests(unittest.TestCase):
 
         required_fragments = [
             'font-size="90">Cobsidian</text>',
-            "One note growing into useful connections",
+            "Confirm write while integrity checks stay in the background",
+            "CONFIRM WRITE",
+            "HASHES STAY INTERNAL",
             'fill="#28a6bb"',
             'fill="#e8a43b"',
             'fill="#32b783"',
@@ -351,6 +353,71 @@ class ReadmeLandingContractTests(unittest.TestCase):
         for fragment in forbidden_fragments:
             with self.subTest(fragment=fragment):
                 self.assertNotIn(fragment, banner)
+
+    def test_banner_footer_controls_stay_centered_inside_the_card(self) -> None:
+        banner_path = REPO_ROOT / "docs" / "assets" / "cobsidian-banner.svg"
+        root = ET.fromstring(banner_path.read_text(encoding="utf-8"))
+        namespace = {"svg": "http://www.w3.org/2000/svg"}
+        footer = next(
+            group
+            for group in root.findall(".//svg:g", namespace)
+            if group.attrib.get("aria-label")
+            == "Confirm write while integrity checks stay in the background"
+        )
+
+        self.assertEqual("translate(24 224)", footer.attrib["transform"])
+        circles = footer.findall("svg:circle", namespace)
+        self.assertEqual(["336", "360", "384"], [circle.attrib["cx"] for circle in circles])
+        self.assertTrue(
+            all(float(circle.attrib["cx"]) + float(circle.attrib["r"]) <= 394 for circle in circles)
+        )
+        self.assertTrue(
+            all(float(circle.attrib["cy"]) == 14.5 for circle in circles)
+        )
+
+    def test_readmes_keep_integrity_ids_out_of_the_user_confirmation(self) -> None:
+        readmes = {
+            "english": (REPO_ROOT / "README.md").read_text(encoding="utf-8"),
+            "chinese": (REPO_ROOT / "docs" / "README.zh-CN.md").read_text(
+                encoding="utf-8"
+            ),
+        }
+        required = {
+            "english": (
+                "Apply this reviewed change?",
+                "You never need to read, copy, or type a hash.",
+                "plan ID associated with that preview",
+            ),
+            "chinese": (
+                "应用这项已审阅的变更吗？",
+                "你不需要阅读、复制或输入任何哈希。",
+                "该预览对应的精确 plan ID",
+            ),
+        }
+
+        for language, readme in readmes.items():
+            with self.subTest(language=language):
+                for fragment in required[language]:
+                    self.assertIn(fragment, readme)
+                self.assertNotIn("confirm exact plan ID", readme)
+                self.assertNotIn("确认精确 plan ID", readme)
+
+    def test_readme_badges_cover_release_quality_hosts_and_license(self) -> None:
+        english = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        chinese = (REPO_ROOT / "docs" / "README.zh-CN.md").read_text(
+            encoding="utf-8"
+        )
+        fragments = (
+            "github/v/release/Totoro-qaq/Cobsidian",
+            "actions/workflows/validate.yml/badge.svg",
+            "actions/workflows/codeql.yml/badge.svg",
+            "Agent%20Skill-Cobsidian",
+            "DSH-Cordis%20Bundle",
+            "license-MIT",
+        )
+        for readme in (english, chinese):
+            for fragment in fragments:
+                self.assertIn(fragment, readme)
 
 
 if __name__ == "__main__":

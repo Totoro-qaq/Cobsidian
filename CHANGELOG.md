@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.8.1
+
+- Replace user-facing plan-ID entry with reviewed-change confirmation while keeping exact plan IDs, target fingerprints, and content hashes as internal integrity controls.
+- Refresh the bilingual README first screen and badges for the latest release, validation, CodeQL, Agent Skill, DSH Cordis Bundle, and MIT license.
+- Update the Cobsidian banner and DSH approval surface so plan and transaction hashes remain hidden during normal confirmation.
+- Bump the source-installable DSH Bundle package to `0.1.1` and extend confirmation, host, README, and SVG regression coverage.
+
 ## v0.8.0
 
 - Add an optional `dsh-plugin-cobsidian` Cordis Bundle that packages the canonical Agent Skill and Python backend for DeepSeek Harness, with typed scan/dry-run/prepare/apply/rollback tools, managed subprocesses, one-shot mutation approval, private temporary inputs, and exact-plan safety.

@@ -93,8 +93,8 @@ Mode defaults apply before duplicate resolution. A requested `granularity=append
 4. Select or infer one mode and load one mode reference.
 5. Compute Knowledge Read and the mode-level note plan: `single-note | multi-note | report-only`; split means `multi-note`.
 6. Produce dry-run output with `decision.action`: `create | append | blocked`, then evaluate preflight.
-7. For local writes, prepare a deterministic patch preview with `write_executor.py prepare`, show the plan ID and diff, and require explicit confirmation of that exact plan ID.
-8. Apply the confirmed plan atomically with `write_executor.py apply`; validate the result, retain the transaction record, and auto-roll back when the write introduces new validation warnings.
+7. For local writes, prepare a deterministic patch preview with `write_executor.py prepare`, show the human-readable change and ask for a simple explicit approval such as `Apply this reviewed change?`. Do not require the user to read, copy, or type the plan ID.
+8. After approval, bind the exact plan ID returned by that displayed preview internally and pass it to `write_executor.py apply`; validate the result, retain the transaction record, and auto-roll back when the write introduces new validation warnings.
 9. Report only completed actions. Use `write_executor.py rollback` with the exact transaction ID when the user requests a safe rollback.
 
 ## Write Rules
@@ -107,6 +107,8 @@ Mode defaults apply before duplicate resolution. A requested `granularity=append
 - Add `[[wiki links]]` only to notes confirmed to exist; report missing targets instead of creating broken links.
 - Treat filename, cleaned H1, frontmatter title and aliases, and prefix-free core titles as one note identity when checking duplicates.
 - Do not bypass the deterministic executor with a direct edit when its local Python path is available. A preview is not approval, and a plan ID is valid only while the target hash is unchanged.
+- Treat plan IDs and content hashes as internal integrity metadata, not user-facing confirmation codes. A capable UI should offer `Confirm write` and `Cancel`; a conversational host should accept a clear affirmative reply to the immediately preceding single-plan approval prompt, then pass that preview's exact ID internally.
+- Never choose a plan merely because it is the newest file on disk. If more than one preview is pending, identify them by target and summary, ask which change to approve, and bind only the selected plan internally. Any change to the target or proposed content requires a fresh preview and fresh approval.
 - Do not fabricate sources, filenames, scans, writes, or validation results.
 - Use stable headings and keep each note responsible for one maintainable knowledge boundary.
 
@@ -116,6 +118,7 @@ Stop and reconsider when any of these thoughts appear:
 
 - "This topic is obviously new, so scanning is unnecessary." Scan anyway.
 - "The user said write, so dry-run is implicitly waived." Only an explicit opt-out waives dry-run.
+- "The user approved, so use whichever plan is latest." Approval applies only to the single change just displayed; never guess across pending plans or sessions.
 - "The mode is unclear, so list every mode." Recommend no more than two contextual options.
 - "This product usually has filesystem access." Detect actual tools and permissions first.
 - "`off` means Knowledge Read need not be computed." It hides presentation only.
@@ -150,4 +153,4 @@ End with:
 - capability level, preflight readiness, and every blocked reason
 - duplicate checks and backlink decisions
 - validation result, or the exact reason validation was unavailable
-- write plan ID and transaction status for local writes, including whether validation triggered an automatic rollback
+- transaction status for local writes, including whether validation triggered an automatic rollback; keep the plan ID hidden unless the user asks for audit or troubleshooting details

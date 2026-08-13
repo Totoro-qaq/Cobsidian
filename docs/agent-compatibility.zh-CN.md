@@ -58,7 +58,7 @@ Capability level 只记录有效 scan/write transport。校验通过 `validation
 3. `decision.action` 仅为 `create | append | blocked`；拆分单独报告为 `multi-note` 计划。
 4. 优先追加到近似主题，只链接已确认存在的笔记。
 5. 用 filename、清洗后的 H1、frontmatter title/aliases 和去模式前缀核心标题建立统一笔记身份。
-6. 默认 dry-run；本地写入必须经过 `prepare → 精确 plan ID 确认 → 原子 apply → validate`，并支持 rollback。
+6. 默认 dry-run；本地写入必须经过 `prepare → 用户确认已审阅变更 → 后台绑定精确 ID → 原子 apply → validate`，并支持 rollback。用户不需要复制哈希。
 7. 公共或通用笔记不写私人路径、密钥和原始聊天流水。
 
 ## 推荐提示词

@@ -22,6 +22,7 @@ HOST_NAMES = (
     "github-copilot-cli",
     "cursor",
     "hermes",
+    "deepseek-harness",
     "mcp",
 )
 MODE_HEADINGS = (

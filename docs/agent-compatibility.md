@@ -58,7 +58,7 @@ Any compatible host must preserve these rules:
 3. Keep `decision.action` to `create | append | blocked`; report split separately as a `multi-note` plan.
 4. Prefer append over a near-duplicate and link only to confirmed notes.
 5. Build one note identity from filename, cleaned H1, frontmatter title and aliases, and prefix-free core titles.
-6. Dry-run by default; for local writes require `prepare → exact plan-ID confirmation → atomic apply → validate`, with rollback support.
+6. Dry-run by default; for local writes require `prepare → reviewed-change approval → internal exact-ID binding → atomic apply → validate`, with rollback support. Users should not have to copy a hash.
 7. Keep private paths, secrets, and raw chat logs out of public or generic notes.
 
 ## Suggested Prompt

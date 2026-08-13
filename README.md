@@ -7,18 +7,21 @@ English · [简体中文](docs/README.zh-CN.md)
 </p>
 
 <p align="center">
+  <a href="https://github.com/Totoro-qaq/Cobsidian/releases/latest"><img src="https://img.shields.io/github/v/release/Totoro-qaq/Cobsidian?display_name=tag&sort=semver&style=flat-square&color=6254F3" alt="Latest release"></a>
   <a href="https://github.com/Totoro-qaq/Cobsidian/actions/workflows/validate.yml"><img src="https://github.com/Totoro-qaq/Cobsidian/actions/workflows/validate.yml/badge.svg" alt="Validate status"></a>
   <a href="https://github.com/Totoro-qaq/Cobsidian/actions/workflows/codeql.yml"><img src="https://github.com/Totoro-qaq/Cobsidian/actions/workflows/codeql.yml/badge.svg" alt="CodeQL status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6254F3.svg" alt="MIT license"></a>
+  <a href="skills/cobsidian/SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-Cobsidian-262836?style=flat-square" alt="Cobsidian Agent Skill"></a>
+  <a href="integrations/dsh/README.md"><img src="https://img.shields.io/badge/DSH-Cordis%20Bundle-32A578?style=flat-square" alt="DeepSeek Harness Cordis Bundle"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6254F3?style=flat-square" alt="MIT license"></a>
 </p>
 
 > Turn AI conversations into linked Obsidian knowledge, safely.
 
-Cobsidian is an agent-agnostic workflow skill for maintaining an Obsidian or Markdown vault. It searches before creating, explains the proposed change, waits for exact confirmation, writes atomically, and validates the result.
+Cobsidian is an agent-agnostic workflow skill for maintaining an Obsidian or Markdown vault. It searches before creating, previews the proposed change, asks for one plain-language confirmation, writes atomically, and validates the result. Integrity hashes stay in the execution layer; users do not copy confirmation codes.
 
 It is not a hosted service or an Obsidian plugin. Your coding agent runs the workflow against a local folder of Markdown files.
 
-[Quick Start](#quick-start) · [Install](#install) · [DeepSeek Harness](#deepseek-harness-cordis-bundle) · [MCP Server](docs/mcp-server.md) · [Prompt Examples](examples/prompts.md) · [Agent Compatibility](docs/agent-compatibility.md)
+[Quick Start](#quick-start) · [How It Works](#how-it-works) · [Install](#install) · [DeepSeek Harness](#deepseek-harness-cordis-bundle) · [MCP Server](docs/mcp-server.md) · [Compatibility](docs/agent-compatibility.md) · [Latest Release](https://github.com/Totoro-qaq/Cobsidian/releases/latest)
 
 Use the agent you already know: [Claude Code](skills/cobsidian/references/hosts/claude-code.md) · [Codex CLI](skills/cobsidian/references/hosts/codex.md) · [GitHub Copilot CLI](skills/cobsidian/references/hosts/github-copilot-cli.md) · [Kimi Code](skills/cobsidian/references/hosts/kimi-code.md) · [OpenCode](skills/cobsidian/references/hosts/opencode.md) · [Pi](skills/cobsidian/references/hosts/pi.md) · [Antigravity](skills/cobsidian/references/hosts/antigravity.md)
 
@@ -53,7 +56,8 @@ Run a dry run first, check duplicates, suggest backlinks, and wait for confirmat
 | Read | Resolves the vault and builds identities from filenames, H1s, titles, and aliases. |
 | Decide | Reports `create | append | blocked` separately from note shape. |
 | Review | Returns duplicate risk, backlink suggestions, and an exact patch plan. |
-| Write | Requires the plan ID, writes atomically, validates, and keeps rollback available. |
+| Approve | Asks `Apply this reviewed change?`; the selected plan ID stays internal. |
+| Write | Verifies the internal plan and file hashes, writes atomically, validates, and keeps rollback available. |
 
 The result is durable Markdown with useful `[[wiki links]]`, not a second copy of a note that already exists.
 
@@ -65,7 +69,7 @@ flowchart LR
     B --> C["Search existing vault notes"]
     C --> D{"Machine action<br/>create | append | blocked"}
     D --> E["Note plan<br/>single-note | multi-note | report-only<br/>split = multi-note"]
-    E --> F["Patch preview + exact confirmation"]
+    E --> F["Patch preview + simple approval"]
     F --> G["Atomic write + validation"]
     G --> H["Rollbackable transaction"]
 ```
@@ -75,7 +79,20 @@ flowchart LR
 | Useful answers disappear in chat history | Reusable notes stay in the vault |
 | Repeated prompts create near-duplicates | Existing identities are checked first |
 | Links are guessed while writing | Backlinks come from actual vault notes |
-| Agent edits are hard to audit | A deterministic plan precedes every write |
+| Agent edits are hard to audit | A reviewed, integrity-bound plan precedes every write |
+
+## How It Works
+
+```text
+search → dry run → review the diff → confirm write → atomic apply → validate
+```
+
+The confirmation is intentionally human: **Apply this reviewed change?** On approval, the host passes the exact plan ID associated with that preview to the deterministic writer. The ID, target fingerprint, and before/after SHA-256 values remain internal integrity checks.
+
+- You never need to read, copy, or type a hash.
+- Approval applies only to the single change just displayed.
+- If the target note or proposed content changes, the old approval becomes invalid and Cobsidian asks again.
+- If several previews are pending, Cobsidian identifies them by target and summary instead of guessing which hash you meant.
 
 ## Dry-run Preview
 
@@ -153,7 +170,7 @@ flowchart TD
     S --> A{"Machine action<br/>create | append | blocked"}
     A --> P["Note plan<br/>single-note | multi-note | report-only<br/>split = multi-note"]
     P --> L["Suggest backlinks"]
-    L --> X["Preview patch + confirm exact plan ID"]
+    L --> X["Preview patch + confirm reviewed change"]
     X --> V["Atomic write, validate, rollback on new warnings"]
     V --> O["Report transaction, links, validation"]
 ```
@@ -192,7 +209,7 @@ export COBSIDIAN_VAULT="/absolute/path/to/obsidian-vault"
 dsh web
 ```
 
-The native workflow exposes scan, dry-run, prepare, exact-plan apply, and rollback as separate tools. Apply and rollback require DSH approval in addition to Cobsidian's plan/transaction ID checks. Private note material is passed through permission-restricted temporary files rather than process arguments; the bundle stores plans under `~/.dsh/cobsidian` by default and does not store API keys or tokens.
+The native workflow exposes scan, dry-run, prepare, apply, and rollback as separate tools. DSH presents a one-shot approval while carrying the exact plan/transaction ID in the background; users do not paste hashes. Private note material is passed through permission-restricted temporary files rather than process arguments; the bundle stores plans under `~/.dsh/cobsidian` by default and does not store API keys or tokens.
 
 The bundle currently targets the DSH `0.1.0-rc.6` API family because DeepSeek Harness is still a developer preview. See the [bundle guide](integrations/dsh/README.md) for configuration, use, and verification.
 
@@ -253,7 +270,7 @@ Copy it to `cobsidian.config.yml`; helper scripts accept `--config cobsidian.con
 - CJK bigrams and trigrams for related-phrase matching.
 - Missing wiki-link and similar-title validation.
 - Paginated local MCP tools for inspection and dry-run planning.
-- Integrity-hashed patches, exact confirmation, atomic writes, and rollback.
+- Integrity-hashed patches with human confirmation, internal exact-plan binding, atomic writes, and rollback.
 - Public quality evaluation for duplicate, backlink, append-target, and mode accuracy.
 
 ## Roadmap
