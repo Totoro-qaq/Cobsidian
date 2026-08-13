@@ -1,0 +1,9 @@
+- insert:
+    - id: cobsidian
+      name: dsh-plugin-cobsidian
+      config:
+        cobsidianRoot: !!js process.env.COBSIDIAN_ROOT
+        vaultPath: !!js process.env.COBSIDIAN_VAULT
+        configPath: !!js process.env.COBSIDIAN_CONFIG
+        statePath: !!js process.env.COBSIDIAN_DSH_STATE
+        pythonCommand: !!js process.env.COBSIDIAN_PYTHON ?? 'python3'

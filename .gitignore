@@ -8,6 +8,10 @@ venv/
 dist/
 build/
 *.egg-info/
+node_modules/
+integrations/dsh/lib/
+integrations/dsh/backend/
+integrations/dsh/*.tgz
 .DS_Store
 Thumbs.db
 .env

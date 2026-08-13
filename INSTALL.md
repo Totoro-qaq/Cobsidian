@@ -60,6 +60,26 @@ Then start a new Codex session and ask:
 Use Cobsidian to organize this material into my Obsidian vault.
 ```
 
+## Install The DeepSeek Harness Bundle
+
+The DSH integration is an optional Cordis Bundle layered over the same Cobsidian Agent Skill. It does not replace the installations above.
+
+```bash
+cd integrations/dsh
+npm install
+npm run build
+dsh plugin --profile web add .
+```
+
+Configure one fixed vault source before launching the profile:
+
+```bash
+export COBSIDIAN_VAULT="/absolute/path/to/obsidian-vault"
+dsh web
+```
+
+You may set `COBSIDIAN_CONFIG` instead. See [Cobsidian for DeepSeek Harness](integrations/dsh/README.md) for its typed tools, approval boundary, optional environment variables, and developer verification.
+
 ## Use With Other Agents
 
 For Hermes, Cursor, or another coding agent:

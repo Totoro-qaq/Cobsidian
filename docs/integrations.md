@@ -22,6 +22,7 @@ Use this page after you have installed the product you want to use. For product 
 - Claude Code MCP: <https://code.claude.com/docs/en/mcp>
 - Obsidian vault management: <https://obsidian.md/help/manage-vaults>
 - Obsidian Brand Guidelines: <https://obsidian.md/brand>
+- DeepSeek Harness: <https://github.com/deepseek-ai/deepseek-harness>
 
 ## Adaptive Host Path
 
@@ -101,6 +102,21 @@ Copy-Item -Recurse -Force .\skills\cobsidian "$env:USERPROFILE\.agents\skills\co
 ```
 
 Codex, Kimi Code, OpenCode, Pi, and GitHub Copilot CLI all document the shared `.agents/skills` convention. Product-specific directories may also be supported; the installer deliberately chooses the smallest portable set.
+
+## Use As A DeepSeek Harness Cordis Bundle
+
+DSH can already discover the canonical Cobsidian Agent Skill from `.agents/skills`. The optional [Cordis Bundle](../integrations/dsh/README.md) adds a native integration while keeping that Skill as the source of workflow instructions.
+
+```bash
+cd integrations/dsh
+npm install
+npm run build
+dsh plugin --profile web add .
+export COBSIDIAN_VAULT="/absolute/path/to/obsidian-vault"
+dsh web
+```
+
+The bundle registers typed scan, dry-run, prepare, apply, and rollback tools. Its apply/rollback tools require one-shot DSH approval, while Cobsidian still enforces exact IDs, stale-target hashes, validation, and automatic rollback. It does not change any other host adapter or enable writes through the read-only MCP server.
 
 Start a new CLI session and ask for Cobsidian explicitly:
 

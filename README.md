@@ -18,7 +18,7 @@ Cobsidian is an agent-agnostic workflow skill for maintaining an Obsidian or Mar
 
 It is not a hosted service or an Obsidian plugin. Your coding agent runs the workflow against a local folder of Markdown files.
 
-[Quick Start](#quick-start) · [Install](#install) · [MCP Server](docs/mcp-server.md) · [Prompt Examples](examples/prompts.md) · [Agent Compatibility](docs/agent-compatibility.md)
+[Quick Start](#quick-start) · [Install](#install) · [DeepSeek Harness](#deepseek-harness-cordis-bundle) · [MCP Server](docs/mcp-server.md) · [Prompt Examples](examples/prompts.md) · [Agent Compatibility](docs/agent-compatibility.md)
 
 Use the agent you already know: [Claude Code](skills/cobsidian/references/hosts/claude-code.md) · [Codex CLI](skills/cobsidian/references/hosts/codex.md) · [GitHub Copilot CLI](skills/cobsidian/references/hosts/github-copilot-cli.md) · [Kimi Code](skills/cobsidian/references/hosts/kimi-code.md) · [OpenCode](skills/cobsidian/references/hosts/opencode.md) · [Pi](skills/cobsidian/references/hosts/pi.md) · [Antigravity](skills/cobsidian/references/hosts/antigravity.md)
 
@@ -177,6 +177,24 @@ cp -r skills/cobsidian ~/.agents/skills/cobsidian
 ```
 
 See [INSTALL.md](INSTALL.md) for Windows, project-scoped, symlink, update, and uninstall instructions. See [Integrations](docs/integrations.md) for host discovery paths.
+
+### DeepSeek Harness Cordis Bundle
+
+Cobsidian remains an Agent Skill. The optional [DSH Cordis Bundle](integrations/dsh/README.md) packages that same canonical skill and Python backend as a native DeepSeek Harness extension, adding typed tools and one-shot approval without changing the existing Skill, CLI, or MCP paths.
+
+```bash
+cd integrations/dsh
+npm install
+npm run build
+dsh plugin --profile web add .
+
+export COBSIDIAN_VAULT="/absolute/path/to/obsidian-vault"
+dsh web
+```
+
+The native workflow exposes scan, dry-run, prepare, exact-plan apply, and rollback as separate tools. Apply and rollback require DSH approval in addition to Cobsidian's plan/transaction ID checks. Private note material is passed through permission-restricted temporary files rather than process arguments; the bundle stores plans under `~/.dsh/cobsidian` by default and does not store API keys or tokens.
+
+The bundle currently targets the DSH `0.1.0-rc.6` API family because DeepSeek Harness is still a developer preview. See the [bundle guide](integrations/dsh/README.md) for configuration, use, and verification.
 
 ### MCP Server
 

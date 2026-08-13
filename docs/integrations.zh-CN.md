@@ -19,6 +19,7 @@ Cobsidian 是一个独立的本地 Agent 工作流，用来维护 Markdown 知�
 - GitHub Copilot CLI skills: <https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/copilot-cli/customize-copilot/add-skills>
 - Claude Code skills: <https://code.claude.com/docs/en/slash-commands>
 - Claude Code MCP: <https://code.claude.com/docs/en/mcp>
+- DeepSeek Harness: <https://github.com/deepseek-ai/deepseek-harness>
 - Obsidian vault 管理: <https://obsidian.md/help/manage-vaults>
 - Obsidian Brand Guidelines: <https://obsidian.md/brand>
 
@@ -114,6 +115,21 @@ Run a dry run first, check for duplicate notes, suggest backlinks, and wait for 
 ```text
 Use Cobsidian and follow /absolute/path/to/cobsidian.config.yml.
 ```
+
+## 作为 DeepSeek Harness Cordis Bundle 使用
+
+DSH 可以直接从 `.agents/skills` 发现 canonical Cobsidian Agent Skill。可选的 [Cordis Bundle](../integrations/dsh/README.md) 在保留该 Skill 作为工作流说明来源的同时，增加原生集成：
+
+```bash
+cd integrations/dsh
+npm install
+npm run build
+dsh plugin --profile web add .
+export COBSIDIAN_VAULT="/absolute/path/to/obsidian-vault"
+dsh web
+```
+
+Bundle 注册 typed scan、dry-run、prepare、apply 与 rollback 工具。Apply / rollback 需要一次性 DSH 批准，Cobsidian 仍会校验精确 ID、目标哈希与写后结果，并在新增告警时自动回滚。它不会改变其他 host adapter，也不会给只读 MCP server 增加写入能力。
 
 ## 作为本地 MCP Server 使用
 
