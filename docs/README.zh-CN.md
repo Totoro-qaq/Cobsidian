@@ -7,18 +7,21 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Totoro-qaq/Cobsidian/releases/latest"><img src="https://img.shields.io/github/v/release/Totoro-qaq/Cobsidian?display_name=tag&sort=semver&style=flat-square&color=6254F3" alt="最新版本"></a>
   <a href="https://github.com/Totoro-qaq/Cobsidian/actions/workflows/validate.yml"><img src="https://github.com/Totoro-qaq/Cobsidian/actions/workflows/validate.yml/badge.svg" alt="验证状态"></a>
   <a href="https://github.com/Totoro-qaq/Cobsidian/actions/workflows/codeql.yml"><img src="https://github.com/Totoro-qaq/Cobsidian/actions/workflows/codeql.yml/badge.svg" alt="CodeQL 状态"></a>
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-6254F3.svg" alt="MIT 许可证"></a>
+  <a href="../skills/cobsidian/SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-Cobsidian-262836?style=flat-square" alt="Cobsidian Agent Skill"></a>
+  <a href="../integrations/dsh/README.md"><img src="https://img.shields.io/badge/DSH-Cordis%20Bundle-32A578?style=flat-square" alt="DeepSeek Harness Cordis Bundle"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-6254F3?style=flat-square" alt="MIT 许可证"></a>
 </p>
 
 > 安全地把 AI 对话整理成带双链的 Obsidian 知识库。
 
-Cobsidian 是一个不绑定 Agent 的 Obsidian / Markdown 知识库维护工作流 Skill。它先搜索再新建，解释准备执行的改动，等待精确确认，原子写入，并校验结果。
+Cobsidian 是一个不绑定 Agent 的 Obsidian / Markdown 知识库维护工作流 Skill。它先搜索再新建，预览准备执行的改动，只让你做一次自然语言确认，然后原子写入并校验结果。完整性哈希留在执行层，用户不需要复制确认码。
 
 它不是托管服务，也不是 Obsidian 插件。你的编程 Agent 会在本机的 Markdown 文件夹上执行这套工作流。
 
-[快速开始](#快速开始) · [安装](#安装) · [DeepSeek Harness](#deepseek-harness-cordis-bundle) · [MCP Server](mcp-server.zh-CN.md) · [Prompt Examples](../examples/prompts.md) · [Agent 兼容性](agent-compatibility.zh-CN.md)
+[快速开始](#快速开始) · [工作原理](#工作原理) · [安装](#安装) · [DeepSeek Harness](#deepseek-harness-cordis-bundle) · [MCP Server](mcp-server.zh-CN.md) · [兼容性](agent-compatibility.zh-CN.md) · [最新版本](https://github.com/Totoro-qaq/Cobsidian/releases/latest)
 
 用你熟悉的 Agent 就行：[Claude Code](../skills/cobsidian/references/hosts/claude-code.md) · [Codex CLI](../skills/cobsidian/references/hosts/codex.md) · [GitHub Copilot CLI](../skills/cobsidian/references/hosts/github-copilot-cli.md) · [Kimi Code](../skills/cobsidian/references/hosts/kimi-code.md) · [OpenCode](../skills/cobsidian/references/hosts/opencode.md) · [Pi](../skills/cobsidian/references/hosts/pi.md) · [Antigravity](../skills/cobsidian/references/hosts/antigravity.md)
 
@@ -53,7 +56,8 @@ Run a dry run first, check duplicates, suggest backlinks, and wait for confirmat
 | 读取 | 解析知识库，并从文件名、H1、title 与 aliases 建立笔记身份。 |
 | 决策 | 把 `create | append | blocked` 与笔记形态分开报告。 |
 | 审阅 | 返回重复风险、反链建议和精确的补丁计划。 |
-| 写入 | 要求确认 plan ID，原子写入、校验，并保留回滚能力。 |
+| 确认 | 只询问“应用这项已审阅的变更吗？”，对应的 plan ID 留在后台。 |
+| 写入 | 后台核验计划与文件哈希，原子写入、校验，并保留回滚能力。 |
 
 最终产物是带有实用 `[[双链]]` 的长期 Markdown，而不是已有笔记的第二份副本。
 
@@ -65,7 +69,7 @@ flowchart LR
     B --> C["搜索知识库中的已有笔记"]
     C --> D{"Machine action<br/>create | append | blocked"}
     D --> E["Note plan<br/>single-note | multi-note | report-only<br/>split = multi-note"]
-    E --> F["补丁预览 + 精确确认"]
+    E --> F["补丁预览 + 自然确认"]
     F --> G["原子写入 + 校验"]
     G --> H["可回滚事务"]
 ```
@@ -75,7 +79,20 @@ flowchart LR
 | 有价值的回答沉在聊天记录里 | 可复用笔记留在知识库中 |
 | 重复提问不断生成相似笔记 | 写入前先匹配已有身份 |
 | 边写边猜应该加什么链接 | 从真实知识库笔记中建议反链 |
-| Agent 改动难以审计 | 每次写入前都有确定性计划 |
+| Agent 改动难以审计 | 每次写入前都有已审阅且完整性绑定的计划 |
+
+## 工作原理
+
+```text
+搜索 → dry run → 审阅差异 → 确认写入 → 原子应用 → 校验
+```
+
+确认过程刻意保持自然：**应用这项已审阅的变更吗？** 你确认后，Host 会把该预览对应的精确 plan ID 在后台传给确定性写入器。ID、目标指纹和写入前后的 SHA-256 只作为完整性检查。
+
+- 你不需要阅读、复制或输入任何哈希。
+- 一次确认只对应刚刚展示的那一项变更。
+- 如果目标笔记或拟写内容发生变化，旧确认立即失效，Cobsidian 会重新预览并再次询问。
+- 如果同时存在多个待审计划，Cobsidian 会用目标与摘要让你选择，不会猜测你指的是哪串哈希。
 
 ## Dry-run 预览
 
@@ -153,7 +170,7 @@ flowchart TD
     S --> A{"Machine action<br/>create | append | blocked"}
     A --> P["Note plan<br/>single-note | multi-note | report-only<br/>split = multi-note"]
     P --> L["建议反链"]
-    L --> X["预览补丁 + 确认精确 plan ID"]
+    L --> X["预览补丁 + 确认已审阅变更"]
     X --> V["原子写入、校验、出现新告警时回滚"]
     V --> O["报告事务、链接与校验结果"]
 ```
@@ -192,7 +209,7 @@ export COBSIDIAN_VAULT="/absolute/path/to/obsidian-vault"
 dsh web
 ```
 
-原生工作流把 scan、dry-run、prepare、精确 plan apply 和 rollback 分成独立工具。Apply 与 rollback 除了 Cobsidian 的 plan / transaction ID 校验，还需要 DSH 批准。私人笔记内容通过权限受限的临时文件传给 Python，不进入命令行参数；plan 默认保存在 `~/.dsh/cobsidian`，不保存 API key 或 token。
+原生工作流把 scan、dry-run、prepare、apply 和 rollback 分成独立工具。DSH 展示一次性批准界面，并在后台携带精确的 plan / transaction ID；用户不需要粘贴哈希。私人笔记内容通过权限受限的临时文件传给 Python，不进入命令行参数；plan 默认保存在 `~/.dsh/cobsidian`，不保存 API key 或 token。
 
 Bundle 当前针对 DSH `0.1.0-rc.6` API 系列，因为 DeepSeek Harness 仍处于 developer preview。配置、使用与验证步骤见 [Bundle 指南](../integrations/dsh/README.md)。
 
@@ -253,7 +270,7 @@ interaction:
 - 用 CJK bigram / trigram 匹配中文相关短语。
 - 校验缺失双链目标和相似标题。
 - 通过分页的本地 MCP 工具执行检查与 dry-run 规划。
-- 完整性哈希补丁、精确确认、原子写入与回滚。
+- 完整性哈希补丁、自然确认、后台精确计划绑定、原子写入与回滚。
 - 公开评估重复检测、反链、追加目标与模式准确率。
 
 ## 路线图

@@ -15,7 +15,7 @@ The historical name `mcp-readonly` is retained for compatibility; it is the tran
 
 ## Execution Path
 
-Load Cobsidian from the discovered workspace or global skill path, then map Antigravity's visible terminal and file tools to the identity-aware local workflow. Use `write_executor.py prepare`, exact plan-ID confirmation, and `write_executor.py apply`; use plugin-provided Cobsidian MCP only for read-only scan and planning calls.
+Load Cobsidian from the discovered workspace or global skill path, then map Antigravity's visible terminal and file tools to the identity-aware local workflow. Use `write_executor.py prepare`, show the reviewed change, request simple explicit approval, and pass the associated plan ID internally to `write_executor.py apply`; use plugin-provided Cobsidian MCP only for read-only scan and planning calls.
 
 ## Degradation
 

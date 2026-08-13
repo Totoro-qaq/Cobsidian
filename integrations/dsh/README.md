@@ -45,13 +45,14 @@ Ask DSH to load Cobsidian and organize material into the configured vault. The s
 ```text
 cobsidian_dry_run
   -> cobsidian_prepare_write
-  -> review diff and exact plan_id
-  -> DSH one-shot approval
+  -> review the diff
+  -> DSH asks "Apply this reviewed change?"
+  -> exact plan_id stays internal
   -> cobsidian_apply_write
   -> optional cobsidian_rollback
 ```
 
-Apply and rollback never accept a free-form path. They accept only a 20-character ID produced by the deterministic Cobsidian backend. The vault target is fixed when the bundle loads.
+Apply and rollback never accept a free-form path. Internally, they accept only a 20-character ID produced by the deterministic Cobsidian backend, but the user does not copy or type it. Approval is bound to the single displayed preview, and the vault target is fixed when the bundle loads.
 
 ## Developer Verification
 

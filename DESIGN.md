@@ -60,7 +60,7 @@ Use abstract note-link diagrams with concrete note titles (e.g., three connected
 - Recording demos use a 1280x720 fixed artboard.
 - README banner uses a 1200x360 SVG artboard.
 - Use split-screen operational layouts: terminal or dry-run plan on the left, note/vault preview on the right.
-- Current demos must show the real safety story: identity match, patch preview, exact plan confirmation, atomic write, validation, and rollback availability. Do not depict a dry run jumping directly to a completed note.
+- Current demos must show the real safety story: identity match, patch preview, simple reviewed-change approval, internal exact-plan binding, atomic write, validation, and rollback availability. Do not expose hashes as user-facing confirmation codes or depict a dry run jumping directly to a completed note.
 - Keep all demo content synthetic. Never use a private vault path, private note title, API key, token, or screenshot from a real workspace.
 
 ## Last Updated

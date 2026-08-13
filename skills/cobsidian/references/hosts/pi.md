@@ -15,7 +15,7 @@ The historical name `mcp-readonly` is retained for compatibility; it is the tran
 
 ## Execution Path
 
-Prefer Pi's built-in local read and shell tools: run the identity-aware scan, duplicate, backlink, dry-run, and validation helpers directly. Use `write_executor.py prepare`, show its diff and plan ID, require the exact ID, then call `write_executor.py apply`. Only use an MCP route when a specific installed Pi extension advertises the required calls.
+Prefer Pi's built-in local read and shell tools: run the identity-aware scan, duplicate, backlink, dry-run, and validation helpers directly. Use `write_executor.py prepare`, show its diff, request simple explicit approval, then call `write_executor.py apply` with the associated plan ID internally. Do not ask the user to copy the ID. Only use an MCP route when a specific installed Pi extension advertises the required calls.
 
 ## Degradation
 

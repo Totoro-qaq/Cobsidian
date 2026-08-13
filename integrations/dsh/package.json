@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-cobsidian",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DeepSeek Harness Cordis bundle for the Cobsidian agent skill",
   "type": "module",
   "main": "lib/index.js",

@@ -15,7 +15,7 @@ The historical name `mcp-readonly` is retained for compatibility; it is the tran
 
 ## Execution Path
 
-Use the discovered Cobsidian skill and exposed shell or file tools for identity-aware scan, dry-run, and validation. For local writes, call `write_executor.py prepare`, show the diff and plan ID, require that exact ID, and call `write_executor.py apply`. A registered Cobsidian MCP server supplies read-only inspection and planning only.
+Use the discovered Cobsidian skill and exposed shell or file tools for identity-aware scan, dry-run, and validation. For local writes, call `write_executor.py prepare`, show the diff without turning its plan ID into a user-facing code, request simple explicit approval, and call `write_executor.py apply` with the associated ID internally. A registered Cobsidian MCP server supplies read-only inspection and planning only.
 
 ## Degradation
 
@@ -23,4 +23,4 @@ Without an approved write path, retain `mcp-readonly` and return a concrete chan
 
 ## Safety
 
-Use [preflight](../preflight.md) as the readiness authority. Keep Copilot CLI tool approval separate from Cobsidian's exact plan-ID confirmation, and never claim that skill or MCP discovery implies a completed operation.
+Use [preflight](../preflight.md) as the readiness authority. Keep Copilot CLI tool approval separate from Cobsidian's reviewed-change approval and internal exact-ID binding, and never claim that skill or MCP discovery implies a completed operation.

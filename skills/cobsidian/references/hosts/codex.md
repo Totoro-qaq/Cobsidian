@@ -19,7 +19,7 @@ Record the selected level through [preflight](../preflight.md); never promote th
 
 ## Execution Path
 
-Map exposed Codex CLI shell and file calls to the local helper scripts only after capability detection. Prefer Cobsidian MCP resources and dry-run calls for read-only retrieval when they are advertised. For a local write, run scan, identity-aware duplicate and backlink checks, dry-run, `write_executor.py prepare`, exact plan-ID confirmation, `write_executor.py apply`, and validation in that order. Do not replace the executor with an untracked direct edit when Python execution is available.
+Map exposed Codex CLI shell and file calls to the local helper scripts only after capability detection. Prefer Cobsidian MCP resources and dry-run calls for read-only retrieval when they are advertised. For a local write, run scan, identity-aware duplicate and backlink checks, dry-run, `write_executor.py prepare`, show the diff, request a simple explicit approval, then pass that preview's exact plan ID internally to `write_executor.py apply` before validation. Do not ask the user to copy the ID or replace the executor with an untracked direct edit when Python execution is available.
 
 ## Degradation
 

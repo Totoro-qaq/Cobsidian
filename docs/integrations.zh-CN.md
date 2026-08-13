@@ -129,7 +129,7 @@ export COBSIDIAN_VAULT="/absolute/path/to/obsidian-vault"
 dsh web
 ```
 
-Bundle 注册 typed scan、dry-run、prepare、apply 与 rollback 工具。Apply / rollback 需要一次性 DSH 批准，Cobsidian 仍会校验精确 ID、目标哈希与写后结果，并在新增告警时自动回滚。它不会改变其他 host adapter，也不会给只读 MCP server 增加写入能力。
+Bundle 注册 typed scan、dry-run、prepare、apply 与 rollback 工具。Apply / rollback 使用一次性、可读的 DSH 批准界面，在后台携带精确 ID；Cobsidian 仍会校验目标哈希与写后结果，并在新增告警时自动回滚。用户不需要复制确认哈希。它不会改变其他 host adapter，也不会给只读 MCP server 增加写入能力。
 
 ## 作为本地 MCP Server 使用
 

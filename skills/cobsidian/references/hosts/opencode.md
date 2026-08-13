@@ -15,7 +15,7 @@ The historical name `mcp-readonly` is retained for compatibility; it is the tran
 
 ## Execution Path
 
-Map OpenCode's exposed shell, file, and MCP tools to the canonical stages. Run identity-aware local scan and dry-run helpers, then use `write_executor.py prepare`, exact plan-ID confirmation, and `write_executor.py apply` for a write. The optional Cobsidian local MCP entry is read-only and may provide scan and planning while OpenCode's shell runs the deterministic executor.
+Map OpenCode's exposed shell, file, and MCP tools to the canonical stages. Run identity-aware local scan and dry-run helpers, then use `write_executor.py prepare`, show the reviewed change, request simple explicit approval, and pass the preview's exact plan ID internally to `write_executor.py apply`. The optional Cobsidian local MCP entry is read-only and may provide scan and planning while OpenCode's shell runs the deterministic executor.
 
 ## Degradation
 

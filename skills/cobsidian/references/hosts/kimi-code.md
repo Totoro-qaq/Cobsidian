@@ -15,7 +15,7 @@ The historical name `mcp-readonly` is retained for compatibility; it is the tran
 
 ## Execution Path
 
-Use Kimi Code's discovered skill plus its read and shell tools to run the local identity-aware scan, dry-run, and validation helpers. For writes, call `write_executor.py prepare`, display the diff and plan ID, require the exact ID from the user, then call `write_executor.py apply`. A connected Cobsidian MCP server supplies read-only inspection and planning; it does not replace the local executor.
+Use Kimi Code's discovered skill plus its read and shell tools to run the local identity-aware scan, dry-run, and validation helpers. For writes, call `write_executor.py prepare`, display the reviewed diff, request simple explicit approval, then pass that preview's exact plan ID internally to `write_executor.py apply`. Do not require the user to copy the ID. A connected Cobsidian MCP server supplies read-only inspection and planning; it does not replace the local executor.
 
 ## Degradation
 

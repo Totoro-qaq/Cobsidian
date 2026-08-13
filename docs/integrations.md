@@ -116,7 +116,7 @@ export COBSIDIAN_VAULT="/absolute/path/to/obsidian-vault"
 dsh web
 ```
 
-The bundle registers typed scan, dry-run, prepare, apply, and rollback tools. Its apply/rollback tools require one-shot DSH approval, while Cobsidian still enforces exact IDs, stale-target hashes, validation, and automatic rollback. It does not change any other host adapter or enable writes through the read-only MCP server.
+The bundle registers typed scan, dry-run, prepare, apply, and rollback tools. Its apply/rollback tools use one-shot, human-readable DSH approval while carrying the exact IDs internally; Cobsidian still enforces stale-target hashes, validation, and automatic rollback. Users do not copy confirmation hashes. The Bundle does not change any other host adapter or enable writes through the read-only MCP server.
 
 Start a new CLI session and ask for Cobsidian explicitly:
 

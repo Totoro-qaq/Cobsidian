@@ -85,7 +85,7 @@ python skills/cobsidian/scripts/write_executor.py apply /path/to/vault \
   --plan /tmp/cobsidian-plan.json --confirm PLAN_ID --json
 ```
 
-`prepare` writes only the plan file and prints a unified diff plus integrity-derived plan ID. `apply` requires that exact ID, rejects stale target hashes, writes with atomic replacement, validates the vault, and automatically restores the previous note when the change introduces new warnings. Transactions live under the vault's private `.cobsidian/transactions/` directory and can be reverted with the `rollback` subcommand when the target has not changed since apply.
+`prepare` writes only the plan file and returns a unified diff plus an integrity-derived plan ID. A host should show the diff and ask for simple approval without requiring the user to copy that ID; after approval it passes the associated ID internally to `apply`. The executor rejects stale target hashes, writes with atomic replacement, validates the vault, and automatically restores the previous note when the change introduces new warnings. Transactions live under the vault's private `.cobsidian/transactions/` directory and can be reverted with the `rollback` subcommand when the target has not changed since apply.
 
 ## Adaptive Dry-run Contract
 

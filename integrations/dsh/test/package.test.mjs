@@ -63,5 +63,11 @@ test('plugin apply registers the native tools, skill, and approval gates', async
     async () => ({ kind: 'allow' }),
   )
   assert.equal(applyDecision.kind, 'ask')
-  assert.match(applyDecision.reason, /a1b2c3d4e5f60718293a/)
+  assert.equal(applyDecision.reason, 'Apply this reviewed Cobsidian change?')
+  assert.doesNotMatch(applyDecision.reason, /a1b2c3d4e5f60718293a/)
+
+  const applyTool = tools.find(tool => tool.name === 'cobsidian_apply_write')
+  const applyView = applyTool.presentCall({ plan_id: 'a1b2c3d4e5f60718293a' })
+  assert.equal(applyView.title, 'Apply reviewed Cobsidian change')
+  assert.doesNotMatch(JSON.stringify(applyView), /a1b2c3d4e5f60718293a/)
 })

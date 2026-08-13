@@ -259,12 +259,10 @@ export function apply(ctx: Context, inputConfig: Config): void {
 
   ctx.on('tools/pre-execute', async (exec, next) => {
     if (exec.name === 'cobsidian_apply_write') {
-      const planId = (exec.arguments as { plan_id?: unknown }).plan_id
-      return { kind: 'ask', reason: `Apply the exact Cobsidian plan previewed as ${String(planId)}.` }
+      return { kind: 'ask', reason: 'Apply this reviewed Cobsidian change?' }
     }
     if (exec.name === 'cobsidian_rollback') {
-      const transactionId = (exec.arguments as { transaction_id?: unknown }).transaction_id
-      return { kind: 'ask', reason: `Roll back the exact Cobsidian transaction ${String(transactionId)}.` }
+      return { kind: 'ask', reason: 'Roll back this Cobsidian change?' }
     }
     return next()
   })
@@ -378,7 +376,7 @@ export function apply(ctx: Context, inputConfig: Config): void {
           return envelope(
             `Prepared ${args.action} for ${args.target_note}; the vault is unchanged.`,
             { ...publicPlan, persisted },
-            [`Review the diff and explicitly approve plan ID ${planId}.`, 'After approval, call cobsidian_apply_write with that exact plan_id.'],
+            ['Review the diff and ask the user: Apply this reviewed change?', 'After approval, call cobsidian_apply_write with this preview\'s plan_id internally; do not ask the user to copy it.'],
             [durablePlan],
           )
         } finally {
@@ -391,9 +389,9 @@ export function apply(ctx: Context, inputConfig: Config): void {
 
   ctx.tools.register(defineTool({
     name: 'cobsidian_apply_write',
-    description: 'Apply one previously prepared Cobsidian plan. The plan_id must exactly match the user-approved preview; the writer verifies hashes, validates, and auto-rolls back on new warnings.',
+    description: 'After the user approves the displayed change in plain language, apply its associated Cobsidian plan. Keep plan_id internal; the writer verifies it, checks hashes, validates, and auto-rolls back on new warnings.',
     parameters: {
-      plan_id: { type: 'string', required: true, description: 'Exact 20-character plan ID explicitly approved by the user.' },
+      plan_id: { type: 'string', required: true, description: 'Internal 20-character ID associated with the single preview the user approved. Never ask the user to copy or type it.' },
     },
     output: { schema: envelopeSchema, render: renderEnvelope },
     timeoutMs: config.timeoutMs,
@@ -414,12 +412,12 @@ export function apply(ctx: Context, inputConfig: Config): void {
         status,
       )
     },
-    presentCall: args => ({ card: 'generic', title: `Apply Cobsidian plan ${args.plan_id}`, kind: 'edit' }),
+    presentCall: () => ({ card: 'generic', title: 'Apply reviewed Cobsidian change', kind: 'edit' }),
   }))
 
   ctx.tools.register(defineTool({
     name: 'cobsidian_rollback',
-    description: 'Roll back one Cobsidian transaction only when the target still matches the applied hash. Requires the exact transaction ID.',
+    description: 'After the user approves rollback in plain language, roll back the associated Cobsidian transaction only when the target still matches the applied hash. Keep the exact transaction ID internal.',
     parameters: {
       transaction_id: { type: 'string', required: true },
     },
@@ -440,7 +438,7 @@ export function apply(ctx: Context, inputConfig: Config): void {
         transaction === undefined ? [] : [transaction],
       )
     },
-    presentCall: args => ({ card: 'generic', title: `Rollback Cobsidian transaction ${args.transaction_id}`, kind: 'edit' }),
+    presentCall: () => ({ card: 'generic', title: 'Roll back reviewed Cobsidian change', kind: 'edit' }),
   }))
 }
 
